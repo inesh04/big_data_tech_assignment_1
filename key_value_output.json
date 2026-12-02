@@ -1,0 +1,50 @@
+{
+    "payment:1": {
+        "payment_method": "Credit Card",
+        "transaction_count": 4694898,
+        "total_fare": 59812006.59,
+        "total_tips": 14017428.55,
+        "total_tolls": 1721636.29,
+        "total_revenue": 92030230.08
+    },
+    "payment:2": {
+        "payment_method": "Cash",
+        "transaction_count": 1593834,
+        "total_fare": 19124503.39,
+        "total_tips": 543.84,
+        "total_tolls": 389186.67,
+        "total_revenue": 24730282.92
+    },
+    "payment:4": {
+        "payment_method": "Dispute",
+        "transaction_count": 18065,
+        "total_fare": 14858.68,
+        "total_tips": 436.28,
+        "total_tolls": 2432.17,
+        "total_revenue": 16089.15
+    },
+    "payment:3": {
+        "payment_method": "No Charge",
+        "transaction_count": 32770,
+        "total_fare": 260633.69,
+        "total_tips": -72.59,
+        "total_tolls": 10579.61,
+        "total_revenue": 325512.82
+    },
+    "payment:5": {
+        "payment_method": "Unknown",
+        "transaction_count": 1,
+        "total_fare": 0.0,
+        "total_tips": 0.0,
+        "total_tolls": 0.0,
+        "total_revenue": 0.0
+    },
+    "payment:0": {
+        "payment_method": "Missing",
+        "transaction_count": 65441,
+        "total_fare": 2093876.71,
+        "total_tips": 4418.86,
+        "total_tolls": 110485.06,
+        "total_revenue": 2435523.68
+    }
+}
