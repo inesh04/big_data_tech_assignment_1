@@ -1,6 +1,8 @@
 import pandas as pd
 
-# Store the attributes into variables
+# Design A: Partition by Driver and Month
+
+# Store the attributes into arrays
 trip = [
     "passenger_count",
     "trip_distance",
@@ -25,6 +27,8 @@ revenue = [
     "total_amount"
 ]
 
+# Derived attributes stored in their own array due to
+# not being part of original csv attributes
 created = [
     "trip_id",
     "trip_month",
@@ -42,14 +46,13 @@ print(df.isnull().sum())
 print(min(df.tpep_pickup_datetime))
 print(max(df.tpep_pickup_datetime))
 
-end = pd.to_datetime('02-29-2020')
-start = pd.to_datetime('01-01-2020')
 
-print(start)
-print(end)
-
-df['trip_id'] = df.index + 1
 df['trip_month'] = df.tpep_pickup_datetime.dt.strftime("%Y-%m")
 df['trip_date'] = df.tpep_pickup_datetime.dt.date
+df['trip_id'] = df.index + 1
+
+
+
+df.sort_values(trip_date + trip_id)
 
 print(df.head())
