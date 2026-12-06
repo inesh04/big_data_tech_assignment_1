@@ -1,0 +1,101 @@
+[
+  {
+    "_id": "T00000001",
+    "VendorID": 1,
+    "TripDetails": {
+      "PassengerCount": 1,
+      "TripDistance": 1.2,
+      "TripDurationMin": 4.8,
+      "RatecodeID": 1,
+      "StoreAndFwdFlag": "N"
+    },
+    "Pickup": {
+      "Datetime": "2020-01-01 00:28:15",
+      "LocationID": 238
+    },
+    "Dropoff": {
+      "Datetime": "2020-01-01 00:33:03",
+      "LocationID": 239
+    },
+    "Payment": {
+      "Type": 1,
+      "Method": "Credit card"
+    },
+    "FareDetails": {
+      "Fare": 6.0,
+      "Extra": 3.0,
+      "MTATax": 0.5,
+      "Tip": 1.47,
+      "Tolls": 0.0,
+      "ImprovementSurcharge": 0.3,
+      "CongestionSurcharge": 2.5,
+      "Total": 11.27
+    }
+  },
+  {
+    "_id": "T00000002",
+    "VendorID": 1,
+    "TripDetails": {
+      "PassengerCount": 1,
+      "TripDistance": 1.2,
+      "TripDurationMin": 7.42,
+      "RatecodeID": 1,
+      "StoreAndFwdFlag": "N"
+    },
+    "Pickup": {
+      "Datetime": "2020-01-01 00:35:39",
+      "LocationID": 239
+    },
+    "Dropoff": {
+      "Datetime": "2020-01-01 00:43:04",
+      "LocationID": 238
+    },
+    "Payment": {
+      "Type": 1,
+      "Method": "Credit card"
+    },
+    "FareDetails": {
+      "Fare": 7.0,
+      "Extra": 3.0,
+      "MTATax": 0.5,
+      "Tip": 1.5,
+      "Tolls": 0.0,
+      "ImprovementSurcharge": 0.3,
+      "CongestionSurcharge": 2.5,
+      "Total": 12.3
+    }
+  },
+  {
+    "_id": "T00000003",
+    "VendorID": 1,
+    "TripDetails": {
+      "PassengerCount": 1,
+      "TripDistance": 0.6,
+      "TripDurationMin": 6.18,
+      "RatecodeID": 1,
+      "StoreAndFwdFlag": "N"
+    },
+    "Pickup": {
+      "Datetime": "2020-01-01 00:47:41",
+      "LocationID": 238
+    },
+    "Dropoff": {
+      "Datetime": "2020-01-01 00:53:52",
+      "LocationID": 238
+    },
+    "Payment": {
+      "Type": 1,
+      "Method": "Credit card"
+    },
+    "FareDetails": {
+      "Fare": 6.0,
+      "Extra": 3.0,
+      "MTATax": 0.5,
+      "Tip": 1.0,
+      "Tolls": 0.0,
+      "ImprovementSurcharge": 0.3,
+      "CongestionSurcharge": 2.5,
+      "Total": 10.8
+    }
+  }
+]
