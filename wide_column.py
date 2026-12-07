@@ -2,7 +2,6 @@ import pandas as pd
 import hashlib
 
 # Design A: Partition by Driver and Month
-print("Design A: PRIMARY KEY ((PULocationID, TripMonth), PickupDatetime, TripID)")
 # Store the attributes into arrays
 trip = [
     "passenger_count",
@@ -40,7 +39,12 @@ created = [
 df = pd.read_csv('data.csv', usecols = trip + date + revenue, nrows = 1000000, parse_dates = date)
 
 # Print initial data:
-print("\n")
+print("\n===== Convert source data =====")
+print("Primary Key: PRIMARY KEY ((PULocationID, trip_month), tpep_pickup_datetime, trip_id)")
+print("   Partition Key:       (PULocationID,, trip_month)")
+print("   Clustering Columns:  tpep_pickup_datetime, trip_id")
+print()
+
 print(df.head())
 
 # Check for null values:
@@ -77,14 +81,14 @@ for i, j in partition_group:
 print(len(partitions))
 
 # Print the key and rows:
-for key, rows in partitions.items():
-    print(key)
-    print(len(rows))
+largest = sorted(partitions.items(), key=lambda item: len(item[1]), reverse=True)[:10]
+for key, rows in largest:
+    print("Partition: ", key, " Trips: ", len(rows))
 
 # Test by printing arbitrary dates:
 print("\n")
-selected = [(1, '2020-01'), (2, '2020-01'), (2, '2019-12')]
-print(selected)
+selected = [(132, '2020-01'), (237, '2020-01'), (161, '2020-01')]
+
 
 # Use key to print out aribitrary dates:
 for key in selected:
@@ -92,30 +96,34 @@ for key in selected:
 
     # Print 5 trips:
     for trip in partitions[key][:5]:
-        print(trip)
+        print("  ", trip['tpep_pickup_datetime'], trip['trip_id'], trip['total_amount'])
 
 # Creating a function to help retrieve trips:
-def get_trips(vendor, month):
-    key = (vendor, month)
+def get_trips(location, month):
+    key = (location, month)
 
     return partitions.get(key, [])
 
 # Task 6: 
 # Calling "get_trips" to return key:
 print("\n")
-result = get_trips(2, "2003-01")
+result = get_trips(132, "2020-01")
 
 # Print our key:
-print("Vendor", 2, " Month:", "2003-01", " Trips:", len(result))
+print("Zone", 132, " Month:", "2020-01", " Trips:", len(result))
 
 # Print trip:
-for trip in result:
-    print(trip)
+for trip in result[:5]:
+    print("   ", trip['tpep_pickup_datetime'], trip['trip_id'], trip['total_amount'])
 
 ###############################################################################
 
 # Design B: Partiion by Trip Date with Hash Bucketing
-print("Design B: PRIMARY KEY ((TripDate, BucketID), TripID)")
+print("\n===== Design B:  Hash Bucketing =====")
+print("Primary Key: PRIMARY KEY ((trip_date, bucket_id), trip_id)")
+print("   Partition Key:    (trip_date, bucket_id)")
+print("   Clustering Column: trip_id")
+print()
 # Create function:
 def get_bucket(tripID):
     convertToText = str(tripID)
@@ -125,12 +133,10 @@ def get_bucket(tripID):
 
     return int(hashed.hexdigest(), 16) % 4
 
-print("\n")
 # Adding a bucket_id columnn to df:
 df['bucket_id'] = df['trip_id'].apply(get_bucket)
 
 # Printing results:
-print("\n")
 print(df.head())
 
 # Counting trips per bucket:
@@ -194,7 +200,7 @@ for c in range(4):
     key = (selected_day, c)
     results = bucket_partitions.get(key, [])
     
-    print("With bucketing: partiton", key, " size:", len(results))
+    print("With bucketing: partition", key, " size:", len(results))
 
     bucket_sizes.append(len(results))
 
