@@ -40,6 +40,7 @@ created = [
 df = pd.read_csv('data.csv', usecols = trip + date + revenue, nrows = 1000000, parse_dates = date)
 
 # Print initial data:
+print("\n")
 print(df.head())
 
 # Check for null values:
@@ -81,6 +82,7 @@ for key, rows in partitions.items():
     print(len(rows))
 
 # Test by printing arbitrary dates:
+print("\n")
 selected = [(1, '2020-01'), (2, '2020-01'), (2, '2019-12')]
 print(selected)
 
@@ -100,6 +102,7 @@ def get_trips(vendor, month):
 
 # Task 6: 
 # Calling "get_trips" to return key:
+print("\n")
 result = get_trips(2, "2003-01")
 
 # Print our key:
@@ -122,10 +125,12 @@ def get_bucket(tripID):
 
     return int(hashed.hexdigest(), 16) % 4
 
+print("\n")
 # Adding a bucket_id columnn to df:
 df['bucket_id'] = df['trip_id'].apply(get_bucket)
 
 # Printing results:
+print("\n")
 print(df.head())
 
 # Counting trips per bucket:
