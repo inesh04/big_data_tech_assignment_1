@@ -2,7 +2,7 @@ import pandas as pd
 import hashlib
 
 # Design A: Partition by Driver and Month
-
+print("Design A: PRIMARY KEY ((PULocationID, TripMonth), PickupDatetime, TripID)")
 # Store the attributes into arrays
 trip = [
     "passenger_count",
@@ -55,13 +55,13 @@ df['trip_date'] = df.tpep_pickup_datetime.dt.date
 df['trip_id'] = df.index + 1
 
 # Sort the values and store them in df:
-df = df.sort_values(['trip_date', 'trip_id'])
+df = df.sort_values(['tpep_pickup_datetime', 'trip_id'])
 
 # Print the new formatted data:
 print(df.head())
 
 # Store partition key:
-partition_group = df.groupby(['VendorID', 'trip_month'])
+partition_group = df.groupby(['PULocationID', 'trip_month'])
 
 # Print number of paritions:
 print(len(partition_group))
@@ -115,7 +115,7 @@ for trip in result:
 ###############################################################################
 
 # Design B: Partiion by Trip Date with Hash Bucketing
-
+print("Design B: PRIMARY KEY ((TripDate, BucketID), TripID)")
 # Create function:
 def get_bucket(tripID):
     convertToText = str(tripID)
@@ -144,7 +144,7 @@ bucket_partitions = {}
 
 # Looping over the groups:
 for l, m in bucket_group:
-    bucket_partitions[l] = m.to_dict("records")
+    bucket_partitions[l] = m.sort_values('trip_id').to_dict("records")
 
 # Print groups:
 print(len(bucket_partitions))
