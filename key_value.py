@@ -20,7 +20,7 @@ with open('data.csv') as file :
     # Create dictionary(map):
     myDictionary = {}
 
-    # Go through row of csv
+    # Go through row of csv:
     for row in reader:
         # Checks if payment 
         if row["payment_type"] == '':
@@ -79,6 +79,7 @@ with open('data.csv') as file :
 
 # Test the get method by getting results for payment methods
 # with codes 1, 2, and 3
+print("\nTesting \"get\" method:")
 print(get("payment:1"))
 print(get("payment:2"))
 print(get("payment:3"))
@@ -91,6 +92,8 @@ new_trip = {
     "tolls_amount": 0.00,
     "total_amount": 21.30
 }
+
+print("\n")
 
 # Print how it looks before update:
 print("Before update: ", get(update_key))
@@ -112,3 +115,8 @@ with open("key_value_output.json", "w") as outfile:
 
 # After update results:
 print("After Update: ", get(update_key))
+
+# get totals for disputed trips: 
+print(get("payment: 4"))
+
+print(get("payment: 5"))

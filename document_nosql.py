@@ -86,4 +86,4 @@ print("\n--- find_one by _id ---")
 print(json.dumps(trips.find_one({"_id": "T00000002"}), indent=2))
 
 print("\n--- find_one by nested field (first cash trip) ---")
-print(json.dumps(trips.find_one({"Payment.Method": "Cash"}), indent=2))
+print(json.dumps(trips.find_one({"Dropoff.Method": "Cash"}), indent=2))

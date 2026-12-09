@@ -1,0 +1,214 @@
+import pandas as pd
+
+############################# Part 1 ################################################
+
+# Read both "nodes.tsv" and "edges.tsv", separated by tabs
+df1 = pd.read_csv("nodes.tsv", sep = '\t')
+df2 = pd.read_csv("edges.tsv", sep = '\t')
+
+# Print initial data:
+print(df1.head())
+print(df2.head())
+print("\n\n")
+
+# Display current type for the nodes:
+print(df1['kind'])
+
+# Store the number of counts for the nodes:
+node_type_counts = df1['kind'].value_counts()
+print("\n")
+
+# Print the number of counts for the nodes:
+print(node_type_counts)
+
+# Count the relationships:
+edge_type_counts = df2['metaedge'].value_counts()
+
+# Print the number of relationships:
+print(edge_type_counts)
+
+###########################################################################################
+
+# Query 1: check which compounds treat asthma (Disease::DOID:2841), using CtD
+
+# Store asthma ID "Disease::DOID:2841" and code "CtD"
+asthma_ID = "Disease::DOID:2841"
+code = "CtD"
+
+# Store metaedge and target values in respective variables:
+metaedge = df2['metaedge']
+target = df2['target']
+
+# Stores if code is the metaedge:
+is_ctd = code == metaedge
+
+# Stores if target is the asthma ID:
+is_asthma = target == asthma_ID
+
+# Stores comparison if ctd and asthma ID match:
+mask = is_ctd & is_asthma
+
+# Stores comparison:
+asthma_ctd_edges = df2[mask]
+
+# Selection of compound IDs
+print("\n")
+compound_ids = asthma_ctd_edges[['source']]
+
+asthma_compounds = compound_ids.merge(df1, left_on='source', right_on='id')
+
+# Display results:
+print("Query 1 - Compounds that treat asthma (CtD): ")
+print(asthma_compounds[['id', 'name']])
+print("Count: ", len(asthma_compounds))
+
+###################################################################
+
+
+# Query 2: Check which diseases are treated by Montelukast (Compound::DB00471), 
+# using CtD
+
+# Store montelukast ID:
+montelukast_id = "Compound::DB00471"
+
+# Store source column:
+montelukast_source = df2['source']
+
+# Compare and confirm montelukast:
+is_montelukast = montelukast_id == montelukast_source
+
+# create mask and compare is_montelukast wit is_ctd:
+query2_mask = is_ctd & is_montelukast
+
+# Filter df2 with query2_mask:
+montelukast_ctd_edges = df2[query2_mask]
+
+# Store source for montelukast_ctd_edges:
+disease_IDS = montelukast_ctd_edges[['target']]
+
+# Merge:
+montelukast_diseases = disease_IDS.merge(df1, left_on='target', right_on='id')
+
+# Print results for Query 2:
+print("\nQuery 2 - Diseases treated by Montelukast (CtD):", montelukast_diseases[['id', 'name']], " Count:", len(montelukast_diseases))
+
+################################################################################################################################################
+
+
+# Query 3: Genes associated with COPD (Disease::DOID:3083) using DaG
+
+
+# Store COPD:
+copd = "Disease::DOID:3083"
+
+# Store code:
+copd_code = "DaG"
+
+# Store source columun:
+copd_source = df2['source']
+
+# Store copd_code column:
+copd_target = df2['metaedge']
+
+# Compare and confirm COPD:
+is_copd = copd == copd_source
+
+# Compare and confirm copd_target:
+is_dag = copd_code == copd_target
+
+# Mask:
+query3_mask = is_copd & is_dag
+
+# Filter genes associated with COPD:
+copd_genes = df2[query3_mask]
+
+# Select target column:
+gene_IDS = copd_genes.merge(df1, left_on='target', right_on='id')
+
+# Print results:
+print("\nQuery 3 - Genes Associated with COPD", gene_IDS[['id', 'name']])
+print("Count: ", len(gene_IDS))
+
+
+#################################################################################################################
+
+# Query 4: Diseases that resemble asthma (DrD), using DrD to check either endpoint
+
+# Store DrD:
+drd_code = "DrD"
+
+# Store drd_source:
+drd_source = df2['source']
+
+# Compare and confirm source is asthma:
+is_asthma_source = drd_source == asthma_ID
+
+# Compare and confirm:
+is_drd = df2['metaedge'] == drd_code
+
+# Compare aand comfirm code and source are the same:
+asthma_source_mask = is_asthma_source & is_drd
+
+# Filter codes that resemble asthma:
+asthma_source_edges = df2[asthma_source_mask]
+
+# Select column:
+similar_from_source = asthma_source_edges[['target']]
+
+# Compare and confirm if asthma target mask:
+asthma_target_mask = is_drd & is_asthma
+
+# Store asthma target edges:
+asthma_target_edges = df2[asthma_target_mask]
+
+# Get the columns of those edges:
+similar_from_target = asthma_target_edges[['source']]
+
+# Renaming:
+rename_source = similar_from_source.rename(columns={'target': 'id'})
+rename_target = similar_from_target.rename(columns={'source': 'id'})
+
+# Stack data:
+stacked_results = pd.concat([rename_source, rename_target])
+
+# Drop duplciates:
+unique_similar = stacked_results.drop_duplicates()
+
+# Merging:
+similar_diseases = unique_similar.merge(df1, on='id')
+
+# Print Query Results:
+print("\nQuery 4 - Diseases that resemble asthma (DrD): ", similar_diseases[['id', 'name']])
+print("Count: ", len(similar_diseases))
+
+#####################################################################################################################
+
+# Query 5: Disease localized to the alveolus of lung (Anatomy::UBERON:0002299), using DlA
+
+# Store alveolus of lung ID:
+alveolus_ID = "Anatomy::UBERON:0002299"
+
+# Store code for alveolus:
+alveolus_code = "DlA"
+
+# Compare and confirm alveolus code:
+is_dla = df2['metaedge'] == alveolus_code
+
+# Compare and confirm alveolus id:
+is_alveolus = df2['target'] == alveolus_ID
+
+# Combine into mask:
+query5_mask = is_dla & is_alveolus
+
+# Filter df2 with mask
+alveolus_dla_edges = df2[query5_mask]
+
+# Select source column for these edges:
+alveolus_disease_ids = alveolus_dla_edges[['source']]
+
+# Merge:
+alveolus_diseases = alveolus_disease_ids.merge(df1, left_on='source', right_on='id')
+
+# Print Query Results:
+print("\nQuery 5 - Diseases that localize to the alveolus of lung (DlA): ", alveolus_diseases[['id', 'name']])
+print("Count: ", len(alveolus_diseases))
