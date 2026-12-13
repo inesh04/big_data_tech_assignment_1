@@ -208,6 +208,68 @@ alveolus_disease_ids = alveolus_dla_edges[['source']]
 
 # Merge:
 alveolus_diseases = alveolus_disease_ids.merge(df1, left_on='source', right_on='id')
+#Part 2 
+import networkx as nx
+import matplotlib.pyplot as plt
+# V-labels -> HetioNet IDs 
+label_to_id = {
+    "V1": "Disease::DOID:2841",
+    "V2": "Disease::DOID:4481",
+    "V3": "Disease::DOID:3083",
+    "V4": "Compound::DB00635",
+    "V5": "Compound::DB00471",
+    "V6": "Gene::5141",
+    "V7": "Gene::7124",
+    "V8": "Gene::958",
+    "V9": "Anatomy::UBERON:0002299",
+}
+id_to_label = {v: k for k, v in label_to_id.items()}
+selected_ids = list(label_to_id.values())
+# 2.1 Filter nodes
+sub_nodes = df1[df1['id'].isin(selected_ids)].copy()
+sub_nodes['label'] = sub_nodes['id'].map(id_to_label)
+sub_nodes = sub_nodes.sort_values('label')   
+print("\nPart 2.1 - Selected nodes:")
+print(sub_nodes[['label', 'id', 'name', 'kind']].to_string(index=False))
+# 2.2 Filter edges
+edge_mask = df2['source'].isin(selected_ids) & df2['target'].isin(selected_ids)
+sub_edges = df2[edge_mask].copy()
+
+print("\nPart 2.2 - Selected edges:")
+print(sub_edges[['source', 'target', 'metaedge']].to_string(index=False))
+print("Edge count:", len(sub_edges))
+assert len(sub_edges) == 14, "Expected 14 edges!"
+# 2.3 Build graph (undirected) and draw
+G = nx.Graph()
+kind_map = dict(zip(sub_nodes['id'], sub_nodes['kind']))
+for _id, lbl in id_to_label.items():
+    G.add_node(lbl, kind=kind_map[_id])
+
+for _, row in sub_edges.iterrows():
+    G.add_edge(id_to_label[row['source']], id_to_label[row['target']],
+               metaedge=row['metaedge'])
+
+color_by_kind = {"Disease": "tomato", "Compound": "skyblue",
+                 "Gene": "lightgreen", "Anatomy": "gold"}
+node_colors = [color_by_kind[G.nodes[n]['kind']] for n in G.nodes]
+
+plt.figure(figsize=(9, 7))
+pos = nx.spring_layout(G, seed=42)
+nx.draw_networkx_nodes(G, pos, node_color=node_colors, node_size=900,
+                       edgecolors="black")
+nx.draw_networkx_edges(G, pos)
+nx.draw_networkx_labels(G, pos, font_weight="bold")
+nx.draw_networkx_edge_labels(G, pos,
+    edge_labels=nx.get_edge_attributes(G, 'metaedge'), font_size=8)
+
+# Legend
+from matplotlib.patches import Patch
+plt.legend(handles=[Patch(facecolor=c, edgecolor="black", label=k)
+                    for k, c in color_by_kind.items()], loc="best")
+plt.title("HetioNet Subgraph (V1-V9)")
+plt.axis("off")
+plt.savefig("hetionet_subgraph.png", dpi=200, bbox_inches="tight")
+plt.show()
 
 # Print Query Results:
 print("\nQuery 5 - Diseases that localize to the alveolus of lung (DlA): ", alveolus_diseases[['id', 'name']])
