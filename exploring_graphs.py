@@ -208,9 +208,14 @@ alveolus_disease_ids = alveolus_dla_edges[['source']]
 
 # Merge:
 alveolus_diseases = alveolus_disease_ids.merge(df1, left_on='source', right_on='id')
-#Part 2 
+
+#################################################################################################################################################################################
+
+
+# Part 2 
 import networkx as nx
 import matplotlib.pyplot as plt
+
 # V-labels -> HetioNet IDs 
 label_to_id = {
     "V1": "Disease::DOID:2841",
@@ -225,12 +230,15 @@ label_to_id = {
 }
 id_to_label = {v: k for k, v in label_to_id.items()}
 selected_ids = list(label_to_id.values())
+
 # 2.1 Filter nodes
 sub_nodes = df1[df1['id'].isin(selected_ids)].copy()
 sub_nodes['label'] = sub_nodes['id'].map(id_to_label)
 sub_nodes = sub_nodes.sort_values('label')   
+
 print("\nPart 2.1 - Selected nodes:")
 print(sub_nodes[['label', 'id', 'name', 'kind']].to_string(index=False))
+
 # 2.2 Filter edges
 edge_mask = df2['source'].isin(selected_ids) & df2['target'].isin(selected_ids)
 sub_edges = df2[edge_mask].copy()
@@ -239,6 +247,7 @@ print("\nPart 2.2 - Selected edges:")
 print(sub_edges[['source', 'target', 'metaedge']].to_string(index=False))
 print("Edge count:", len(sub_edges))
 assert len(sub_edges) == 14, "Expected 14 edges!"
+
 # 2.3 Build graph (undirected) and draw
 G = nx.Graph()
 kind_map = dict(zip(sub_nodes['id'], sub_nodes['kind']))
@@ -274,3 +283,70 @@ plt.show()
 # Print Query Results:
 print("\nQuery 5 - Diseases that localize to the alveolus of lung (DlA): ", alveolus_diseases[['id', 'name']])
 print("Count: ", len(alveolus_diseases))
+
+##################################################################################################################
+
+# Part 3 - Adjaency Representations
+
+##### 3.1 #####
+print("\nPart 3.1 - Creating an Adjacency List: ")
+
+# Build a dictionary of neighbors for V1 - V9:
+neighbors = {}
+
+# Go through previously stored dictionary keys:
+# and have empty lists store
+for i in label_to_id:
+    neighbors[i] = []
+
+# Go through previously stored edges:
+for _, row in sub_edges.iterrows():
+    source = id_to_label[row['source']]
+    target = id_to_label[row['target']]
+    list.append(neighbors[source], target)
+    list.append(neighbors[target], source)
+
+# Helper function to slice the number of a vertex:
+def vertex_num(label):
+    return int(label[1:])
+
+# Sort the number of each vertex:
+for i in neighbors:
+    neighbors[i].sort(key=vertex_num)
+
+# Store and display each vertex's degree:
+for j in neighbors:
+    print("Vertex: ", j, neighbors[j], " Degree: ", len(neighbors[j]))
+
+# Create helper function to return the highest degree
+# of all vertices:
+def degree(label):
+    return len(neighbors[label])
+
+# Displays highest degree-vertex:
+print("\nHighest Degree-Vertex: ", max(neighbors, key=degree))
+
+###### 3.2 ######
+print("\n3.2 - Creating an adjacency matrix: ")
+
+# Start with an empty loop that will eventually store all
+# the vertices in a 2D list
+vertices = []
+
+# Go through each list 9 times to make a 9 x 9 grid of 0's:
+for matrix in range(9):
+    vertices.append([0]*9)
+
+# Fills 9 x 9 with 1's
+# Outer loop goes through each vertex:
+for v in neighbors:
+    # Inner loop goes through each of that vertex's neighbors, one
+    # at a time:
+    for n in neighbors[v]:
+        # Turns both labels into index positions - minus to account for
+        # index
+        vertices[vertex_num(v) - 1][vertex_num(n) - 1] = 1
+
+# Displaying the grid:
+for row in vertices:
+    print(row, "\n")
