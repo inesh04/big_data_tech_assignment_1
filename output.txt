@@ -1,0 +1,260 @@
+                        id                       name     kind
+0  Anatomy::UBERON:0000002             uterine cervix  Anatomy
+1  Anatomy::UBERON:0000004                       nose  Anatomy
+2  Anatomy::UBERON:0000006        islet of Langerhans  Anatomy
+3  Anatomy::UBERON:0000007            pituitary gland  Anatomy
+4  Anatomy::UBERON:0000010  peripheral nervous system  Anatomy
+        source metaedge       target
+0    Gene::801      GiG   Gene::7428
+1   Gene::5987      GiG   Gene::9412
+2   Gene::5747      GiG  Gene::79738
+3   Gene::3725      GiG  Gene::10514
+4  Gene::10014      GiG  Gene::55844
+
+
+
+0        Anatomy
+1        Anatomy
+2        Anatomy
+3        Anatomy
+4        Anatomy
+          ...   
+23031       Gene
+23032       Gene
+23033       Gene
+23034       Gene
+23035       Gene
+Name: kind, Length: 23036, dtype: str
+
+
+kind
+Gene        20945
+Compound     1552
+Anatomy       402
+Disease       137
+Name: count, dtype: int64
+metaedge
+AeG     526407
+Gr>G    265672
+GiG     147164
+AdG     102240
+AuG      97848
+GcG      61690
+CdG      21102
+CuG      18756
+DaG      12623
+CbG      11571
+DuG       7731
+DdG       7623
+CrC       6486
+DlA       3602
+CtD        755
+DrD        543
+CpD        390
+Name: count, dtype: int64
+
+Total Nodes:  23036
+Total Edges:  1292203
+Most Frequent Node Type:  Gene
+Most Frequent Edge Type:  AeG
+
+
+Query 1 - Compounds that treat asthma (CtD): 
+                   id                    name
+0   Compound::DB00635              Prednisone
+1   Compound::DB00651              Dyphylline
+2   Compound::DB01410             Ciclesonide
+3   Compound::DB00860            Prednisolone
+4   Compound::DB01274            Arformoterol
+5   Compound::DB00741          Hydrocortisone
+6   Compound::DB00394          Beclomethasone
+7   Compound::DB00471             Montelukast
+8   Compound::DB01064            Isoprenaline
+9   Compound::DB00716              Nedocromil
+10  Compound::DB00277            Theophylline
+11  Compound::DB01409              Tiotropium
+12  Compound::DB01222              Budesonide
+13  Compound::DB00764              Mometasone
+14  Compound::DB01003        Cromoglicic acid
+15  Compound::DB00938              Salmeterol
+16  Compound::DB00983              Formoterol
+17  Compound::DB00959      Methylprednisolone
+18  Compound::DB00180             Flunisolide
+19  Compound::DB01001              Salbutamol
+20  Compound::DB01234           Dexamethasone
+21  Compound::DB00549             Zafirlukast
+22  Compound::DB00920               Ketotifen
+23  Compound::DB05039             Indacaterol
+24  Compound::DB01223           Aminophylline
+25  Compound::DB00455              Loratadine
+26  Compound::DB05389                    WF10
+27  Compound::DB01291              Pirbuterol
+28  Compound::DB00588  Fluticasone Propionate
+29  Compound::DB00221              Isoetarine
+30  Compound::DB00620           Triamcinolone
+31  Compound::DB00744                Zileuton
+32  Compound::DB00871             Terbutaline
+33  Compound::DB00332     Ipratropium bromide
+34  Compound::DB00443           Betamethasone
+35  Compound::DB08906     Fluticasone furoate
+36  Compound::DB00816           Orciprenaline
+Count:  37
+
+Query 2 - Diseases treated by Montelukast (CtD):                    id                                   name
+0  Disease::DOID:2841                                 asthma
+1  Disease::DOID:3083  chronic obstructive pulmonary disease
+2  Disease::DOID:4481                      allergic rhinitis  Count: 3
+
+Query 3 - Genes Associated with COPD             id     name
+0   Gene::6775    STAT4
+1   Gene::4843     NOS2
+2   Gene::2638       GC
+3   Gene::7356  SCGB1A1
+4   Gene::1401      CRP
+..         ...      ...
+72  Gene::1906     EDN1
+73  Gene::4318     MMP9
+74  Gene::2729     GCLC
+75  Gene::1991    ELANE
+76  Gene::3600     IL15
+
+[77 rows x 2 columns]
+Count:  77
+
+Query 4 - Diseases that resemble asthma (DrD):                     id                                   name
+0  Disease::DOID:3310                      atopic dermatitis
+1  Disease::DOID:3083  chronic obstructive pulmonary disease
+2  Disease::DOID:4481                      allergic rhinitis
+Count:  3
+
+Part 2.1 - Selected nodes:
+label                      id                                  name     kind
+   V1      Disease::DOID:2841                                asthma  Disease
+   V2      Disease::DOID:4481                     allergic rhinitis  Disease
+   V3      Disease::DOID:3083 chronic obstructive pulmonary disease  Disease
+   V4       Compound::DB00635                            Prednisone Compound
+   V5       Compound::DB00471                           Montelukast Compound
+   V6              Gene::5141                                 PDE4A     Gene
+   V7              Gene::7124                                   TNF     Gene
+   V8               Gene::958                                  CD40     Gene
+   V9 Anatomy::UBERON:0002299                      alveolus of lung  Anatomy
+
+Part 2.2 - Selected edges:
+            source                  target metaedge
+Disease::DOID:3083 Anatomy::UBERON:0002299      DlA
+Disease::DOID:2841 Anatomy::UBERON:0002299      DlA
+ Compound::DB00635      Disease::DOID:2841      CtD
+ Compound::DB00471      Disease::DOID:2841      CtD
+ Compound::DB00635      Disease::DOID:3083      CtD
+ Compound::DB00471      Disease::DOID:3083      CtD
+ Compound::DB00471      Disease::DOID:4481      CtD
+Disease::DOID:4481      Disease::DOID:2841      DrD
+Disease::DOID:2841      Disease::DOID:3083      DrD
+Disease::DOID:2841              Gene::5141      DaG
+Disease::DOID:2841               Gene::958      DaG
+Disease::DOID:2841              Gene::7124      DaG
+Disease::DOID:3083              Gene::5141      DaG
+Disease::DOID:3083              Gene::7124      DaG
+Edge count: 14
+
+Query 5 - Diseases that localize to the alveolus of lung (DlA):                        id                                   name
+0     Disease::DOID:1324                            lung cancer
+1     Disease::DOID:3083  chronic obstructive pulmonary disease
+2     Disease::DOID:2841                                 asthma
+3  Disease::DOID:0050156          idiopathic pulmonary fibrosis
+4      Disease::DOID:635     acquired immunodeficiency syndrome
+5     Disease::DOID:9074           systemic lupus erythematosus
+6      Disease::DOID:418                   systemic scleroderma
+Count:  7
+
+Part 3.1 - Creating an Adjacency List: 
+Vertex:  V1 ['V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9']  Degree:  8
+Vertex:  V2 ['V1', 'V5']  Degree:  2
+Vertex:  V3 ['V1', 'V4', 'V5', 'V6', 'V7', 'V9']  Degree:  6
+Vertex:  V4 ['V1', 'V3']  Degree:  2
+Vertex:  V5 ['V1', 'V2', 'V3']  Degree:  3
+Vertex:  V6 ['V1', 'V3']  Degree:  2
+Vertex:  V7 ['V1', 'V3']  Degree:  2
+Vertex:  V8 ['V1']  Degree:  1
+Vertex:  V9 ['V1', 'V3']  Degree:  2
+
+Highest Degree-Vertex:  V1
+
+3.2 - Creating an adjacency matrix: 
+[0, 1, 1, 1, 1, 1, 1, 1, 1] 
+
+[1, 0, 0, 0, 1, 0, 0, 0, 0] 
+
+[1, 0, 0, 1, 1, 1, 1, 0, 1] 
+
+[1, 0, 1, 0, 0, 0, 0, 0, 0] 
+
+[1, 1, 1, 0, 0, 0, 0, 0, 0] 
+
+[1, 0, 1, 0, 0, 0, 0, 0, 0] 
+
+[1, 0, 1, 0, 0, 0, 0, 0, 0] 
+
+[1, 0, 0, 0, 0, 0, 0, 0, 0] 
+
+[1, 0, 1, 0, 0, 0, 0, 0, 0] 
+
+
+4.1 - BFS:
+Processed:  V2  Queue:  ['V1', 'V5']
+Processed:  V1  Queue:  ['V5', 'V3', 'V4', 'V6', 'V7', 'V8', 'V9']
+Processed:  V5  Queue:  ['V3', 'V4', 'V6', 'V7', 'V8', 'V9']
+Processed:  V3  Queue:  ['V4', 'V6', 'V7', 'V8', 'V9']
+Processed:  V4  Queue:  ['V6', 'V7', 'V8', 'V9']
+Processed:  V6  Queue:  ['V7', 'V8', 'V9']
+Processed:  V7  Queue:  ['V8', 'V9']
+Processed:  V8  Queue:  ['V9']
+Processed:  V9  Queue:  []
+
+Visitation Order:  ['V2', 'V1', 'V5', 'V3', 'V4', 'V6', 'V7', 'V8', 'V9']
+
+Level  0 ['V2']
+
+Level  1 ['V1', 'V5']
+
+Level  2 ['V3', 'V4', 'V6', 'V7', 'V8', 'V9']
+Entity names reachable within two hops of V2:  ['asthma', 'Montelukast', 'chronic obstructive pulmonary disease', 'Prednisone', 'PDE4A', 'TNF', 'CD40', 'alveolus of lung']
+
+4.2 - DFS:
+['V2', 'V1', 'V3', 'V4', 'V5', 'V6', 'V7', 'V9', 'V8']
+
+Discovery depths:  {'V2': 0, 'V1': 1, 'V3': 2, 'V4': 3, 'V5': 3, 'V6': 3, 'V7': 3, 'V9': 3, 'V8': 2}
+Maximum depth: 3
+
+5.1 - BFS Shortest Path (V2 to V3):
+Predecessors:  {'V2': None, 'V1': 'V2', 'V5': 'V2', 'V3': 'V1', 'V4': 'V1', 'V6': 'V1', 'V7': 'V1', 'V8': 'V1', 'V9': 'V1'}
+Path:  ['V2', 'V1', 'V3']
+Hop Count:  2
+
+5.2 - Weighted Adjacency List:
+V1 [('V9', 3), ('V4', 1), ('V5', 1), ('V2', 4), ('V3', 4), ('V6', 2), ('V8', 2), ('V7', 2)]
+V2 [('V5', 1), ('V1', 4)]
+V3 [('V9', 3), ('V4', 1), ('V5', 1), ('V1', 4), ('V6', 2), ('V7', 2)]
+V4 [('V1', 1), ('V3', 1)]
+V5 [('V1', 1), ('V3', 1), ('V2', 1)]
+V6 [('V1', 2), ('V3', 2)]
+V7 [('V1', 2), ('V3', 2)]
+V8 [('V1', 2)]
+V9 [('V3', 3), ('V1', 3)]
+
+5.2 - Dijkstra's Algorithm (V2 to V3):
+Finalized:  V2  Distances:  {'V1': 4, 'V2': 0, 'V3': inf, 'V4': inf, 'V5': 1, 'V6': inf, 'V7': inf, 'V8': inf, 'V9': inf}
+Finalized:  V5  Distances:  {'V1': 2, 'V2': 0, 'V3': 2, 'V4': inf, 'V5': 1, 'V6': inf, 'V7': inf, 'V8': inf, 'V9': inf}
+Finalized:  V1  Distances:  {'V1': 2, 'V2': 0, 'V3': 2, 'V4': 3, 'V5': 1, 'V6': 4, 'V7': 4, 'V8': 4, 'V9': 5}
+Finalized:  V3  Distances:  {'V1': 2, 'V2': 0, 'V3': 2, 'V4': 3, 'V5': 1, 'V6': 4, 'V7': 4, 'V8': 4, 'V9': 5}
+Finalized:  V4  Distances:  {'V1': 2, 'V2': 0, 'V3': 2, 'V4': 3, 'V5': 1, 'V6': 4, 'V7': 4, 'V8': 4, 'V9': 5}
+Finalized:  V6  Distances:  {'V1': 2, 'V2': 0, 'V3': 2, 'V4': 3, 'V5': 1, 'V6': 4, 'V7': 4, 'V8': 4, 'V9': 5}
+Finalized:  V7  Distances:  {'V1': 2, 'V2': 0, 'V3': 2, 'V4': 3, 'V5': 1, 'V6': 4, 'V7': 4, 'V8': 4, 'V9': 5}
+Finalized:  V8  Distances:  {'V1': 2, 'V2': 0, 'V3': 2, 'V4': 3, 'V5': 1, 'V6': 4, 'V7': 4, 'V8': 4, 'V9': 5}
+Finalized:  V9  Distances:  {'V1': 2, 'V2': 0, 'V3': 2, 'V4': 3, 'V5': 1, 'V6': 4, 'V7': 4, 'V8': 4, 'V9': 5}
+Minimum-cost path:  ['V2', 'V5', 'V3']
+Total cost:  2
+
+Part 6 - Path Verification:
+BFS Path ['V2', 'V1', 'V3']  follows actual edges:  True
+Dijkstra Path:  ['V2', 'V5', 'V3']  follows actual edges:  True

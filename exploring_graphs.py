@@ -27,6 +27,14 @@ edge_type_counts = df2['metaedge'].value_counts()
 # Print the number of relationships:
 print(edge_type_counts)
 
+# Print nodes and edges:
+print("\nTotal Nodes: ", len(df1))
+print("Total Edges: ", len(df2))
+
+# Print most frequent node and edge type:
+print("Most Frequent Node Type: ", node_type_counts.idxmax())
+print("Most Frequent Edge Type: ", edge_type_counts.idxmax())
+
 ###########################################################################################
 
 # Query 1: check which compounds treat asthma (Disease::DOID:2841), using CtD
@@ -291,28 +299,36 @@ print("Count: ", len(alveolus_diseases))
 ##### 3.1 #####
 print("\nPart 3.1 - Creating an Adjacency List: ")
 
-# Build a dictionary of neighbors for V1 - V9:
-neighbors = {}
-
-# Go through previously stored dictionary keys:
-# and have empty lists store
-for i in label_to_id:
-    neighbors[i] = []
-
-# Go through previously stored edges:
-for _, row in sub_edges.iterrows():
-    source = id_to_label[row['source']]
-    target = id_to_label[row['target']]
-    list.append(neighbors[source], target)
-    list.append(neighbors[target], source)
-
 # Helper function to slice the number of a vertex:
 def vertex_num(label):
     return int(label[1:])
 
-# Sort the number of each vertex:
-for i in neighbors:
-    neighbors[i].sort(key=vertex_num)
+# For Part 6: Wrap create_adjacency_list:
+def create_adjacency_list(sub_edges, label_to_id, id_to_label):
+
+    # Build a dictionary of neighbors for V1 - V9:
+    neighbors = {}
+
+    # Go through previously stored dictionary keys:
+    # and have empty lists store
+    for i in label_to_id:
+        neighbors[i] = []
+
+    # Go through previously stored edges:
+    for _, row in sub_edges.iterrows():
+        source = id_to_label[row['source']]
+        target = id_to_label[row['target']]
+        list.append(neighbors[source], target)
+        list.append(neighbors[target], source)
+
+    # Sort the number of each vertex:
+    for i in neighbors:
+        neighbors[i].sort(key=vertex_num)
+
+    return neighbors
+
+# Call function:
+neighbors = create_adjacency_list(sub_edges, label_to_id, id_to_label)
 
 # Store and display each vertex's degree:
 for j in neighbors:
@@ -329,23 +345,30 @@ print("\nHighest Degree-Vertex: ", max(neighbors, key=degree))
 ###### 3.2 ######
 print("\n3.2 - Creating an adjacency matrix: ")
 
-# Start with an empty loop that will eventually store all
-# the vertices in a 2D list
-vertices = []
+# For Part 6: Wrap create_adjacency_matrix:
+def create_adjacency_matrix(neighbors):
+    # Start with an empty loop that will eventually store all
+    # the vertices in a 2D list
+    vertices = []
 
-# Go through each list 9 times to make a 9 x 9 grid of 0's:
-for matrix in range(9):
-    vertices.append([0]*9)
+    # Go through each list 9 times to make a 9 x 9 grid of 0's:
+    for matrix in range(9):
+        vertices.append([0]*9)
 
-# Fills 9 x 9 with 1's
-# Outer loop goes through each vertex:
-for v in neighbors:
-    # Inner loop goes through each of that vertex's neighbors, one
-    # at a time:
-    for n in neighbors[v]:
-        # Turns both labels into index positions - minus to account for
-        # index
-        vertices[vertex_num(v) - 1][vertex_num(n) - 1] = 1
+    # Fills 9 x 9 with 1's
+    # Outer loop goes through each vertex:
+    for v in neighbors:
+        # Inner loop goes through each of that vertex's neighbors, one
+        # at a time:
+        for n in neighbors[v]:
+            # Turns both labels into index positions - minus to account for
+            # index:
+            vertices[vertex_num(v) - 1][vertex_num(n) - 1] = 1
+
+    return vertices
+
+# Call function, stored as vertices:
+vertices = create_adjacency_matrix(neighbors)
 
 # Displaying the grid:
 for row in vertices:
@@ -472,3 +495,177 @@ print("\nDiscovery depths: ", depth_record)
 print("Maximum depth:", max(depth_record.values()))
 
 ############################################################################################################################################################################################
+
+
+# Part 5 - Shortest Paths
+
+# 5.1 - Unweighted Shortest Path
+
+def shortest_path_bfs(neighbors, start, destination):
+    # Empty list that holds vertices:
+    queue = [start]
+    
+    # Visited keeps track of vertices:
+    visited = [start]
+
+    # Dictionary that starts with None as initial value:
+    predecessor = {start: None}
+
+    # Go through the queue while length is greater than 0:
+    while len(queue) > 0:
+        current = queue.pop(0)
+
+        # Go through each vertex:
+        for i in neighbors[current]:
+            # Checks if i is not in visited:
+            if i not in visited:
+                # Append vertex to visited list:
+                visited.append(i)
+
+                # Append vertex to queue:
+                queue.append(i)
+
+                # Set current value in current to
+                # dictionary value:
+                predecessor[i] = current
+
+    # Empty list called path for the backtracing:
+    path = []
+
+    # 'step' will be a variable that starts at the destination:
+    step = destination
+
+    # While step is not None, append step to the path
+    while step is not None:
+        path.append(step)
+        step = predecessor[step]
+
+    # Reverse the list to backtrack:
+    path.reverse()
+
+    # Return the path, the path's length - 1 to account for hops,
+    # and the predecessor:
+    return path, len(path) - 1, predecessor
+
+# Call shortest_path_bfs:
+path, hops, predecessors = shortest_path_bfs(neighbors, "V2", "V3")
+
+# Print results:
+print("\n5.1 - BFS Shortest Path (V2 to V3):")
+print("Predecessors: ", predecessors)
+print("Path: ", path)
+print("Hop Count: ", hops)
+
+# 5.2 - Dijkstra's Algorithm
+
+# Dictionary that will map each type:
+cost = {"CtD": 1, "DaG": 2, "DlA": 3, "DrD": 4}
+
+# Dictionary stores weights:
+weighted = {}
+
+# Loop over labels:
+for i in label_to_id:
+    weighted[i] = []
+
+# Go through weights:
+for _, row in sub_edges.iterrows():
+    source = id_to_label[row['source']]
+    target = id_to_label[row['target']]
+    w = cost[row['metaedge']]
+    weighted[source].append((target, w))
+    weighted[target].append((source, w))
+
+# Create Dijktra's algorithm as function,
+# passing graph, start, and destination:
+def dijkstra(weighted, start, destination):
+    # Stores distance in dictionary:
+    dist = {}
+
+    # Go through weights:
+    for v in weighted:
+        dist[v] = float('inf')
+
+    dist[start] = 0
+
+    # Dictionary stores the predecessors,
+    # starts with a None value:
+    predecessor = {start: None}
+
+    # Empty list finalized shows results:
+    finalized = []
+
+    # Loop through if length of finalized is less
+    # than length of distance dictionary:
+    while len(finalized) < len(dist):
+        # Stores None value:
+        current = None
+
+        # Loops through dist dictionary:
+        for v in dist:
+            # Checks if v is not in finalized list:
+            if v not in finalized:
+                # Checks if current value is None or if
+                # the current value at dictionary is
+                # less than the current value stored:
+                if current is None or dist[v] < dist[current]:
+                    current = v
+
+        finalized.append(current)
+
+        # Update step:
+        for nbr, w in weighted[current]:
+            if nbr not in finalized:
+                # Stores new distance:
+                new_dist = dist[current] + w
+
+                # Determines if new_dist is less than dist:
+                if new_dist < dist[nbr]:
+                    dist[nbr] = new_dist
+                    predecessor[nbr] = current
+
+        # Tentative distances after each finalized vertex:
+        print("Finalized: ", current, " Distances: ", dist)
+
+    # Rebuild path from destination back to start:
+    path = []
+
+    step = destination
+
+    while step is not None:
+        path.append(step)
+        step = predecessor[step]
+
+    path.reverse()
+
+    return path, dist[destination], predecessor
+
+# Print results:
+print("\n5.2 - Weighted Adjacency List:")
+for v in weighted:
+    print(v, weighted[v])
+
+print("\n5.2 - Dijkstra's Algorithm (V2 to V3):")
+d_path, d_cost, d_pred = dijkstra(weighted, "V2", "V3")
+print("Minimum-cost path: ", d_path)
+print("Total cost: ", d_cost)
+
+##############################################################################################################################################################################################
+
+# Part 6 - Code and Verification
+
+# Function verifies returned paths follow actual edges:
+def verify_path(neighbors, path):
+    # Check each consecutive pair of vertices in the path:
+    for k in range(len(path) - 1):
+        # If the next vertex is not a neighbor of the current one,
+        # the path uses an edge that doesn't exist:
+        if path[k + 1] not in neighbors[path[k]]:
+            return False
+
+    return True
+
+# Print results:
+print("\nPart 6 - Path Verification:")
+print("BFS Path", path, " follows actual edges: ", verify_path(neighbors, path))
+print("Dijkstra Path: ", d_path, " follows actual edges: ", verify_path(neighbors, d_path))
