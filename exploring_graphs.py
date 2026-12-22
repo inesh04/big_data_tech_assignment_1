@@ -350,3 +350,125 @@ for v in neighbors:
 # Displaying the grid:
 for row in vertices:
     print(row, "\n")
+
+#######################################################################################################################################################################################
+
+# Part 4 - BFS and DFS
+
+########### 4.1 - Implement BFS using a queue ##########
+
+# 4.1(a): Visitation order
+
+# Function that creates bfs traversal, passing the
+# neighbors dictionary and "start" variable, which will be the
+# starting vertex "V2":
+def bfs(neighbors, start):
+    # Create an empty queue that stores starting
+    # vertex:
+    queue = [start]
+
+    # Stores the vertex that has been visited in the queue:
+    visited = [start]
+
+    # List stores the visitation order:
+    order = []
+
+    # 4.1(c) - 
+    # Create a dictionary to store original vertex and its current level,
+    # this way you can easily add 1 to a new level found by finding
+    # neighbor:
+    level = {start: 0}
+
+    # Goes through queue while the length is greater than 0,
+    # implying there is at least 1 vertex in the queue:
+    while len(queue) > 0:
+        # Popping the current queue and storing the value
+        # to keep track of current popped value:
+        current = queue.pop(0)
+
+        # Adds current order of popped values from queue
+        # into "order" list:
+        order.append(current)
+
+        # Visits each neighbor of current popped value:
+        for i in neighbors[current]:
+            # Checks if neighbor has been visited:
+            if i not in visited:
+                visited.append(i)
+                queue.append(i)
+                level[i] = level[current] + 1
+
+        # 4.1(b) - Queue after each processed node:
+        print("Processed: ", current, " Queue: ", queue)
+
+
+    return order, level
+
+# Print results:
+print("\n4.1 - BFS:")
+bfs_order, bfs_level = bfs(neighbors, "V2")
+print("\nVisitation Order: ", bfs_order)
+
+# Go through each level:
+for lvl in range(3):
+    # Create empty list that will hold the levels for 
+    # each respective vertex:
+    group = []
+    for vertex in bfs_level:
+        if bfs_level[vertex] == lvl:
+            group.append(vertex)
+
+    # Print level and the group:
+    print("\nLevel ", lvl, group)
+
+
+#kind_map = dict(zip(sub_nodes['id'], sub_nodes['kind']))
+name_map = dict(zip(sub_nodes['label'], sub_nodes['name']))
+
+# List to hold vertices that are reachable:
+reachable = []
+
+for vertex in bfs_level:
+    if bfs_level[vertex] == 1 or bfs_level[vertex] == 2:
+        reachable.append(name_map[vertex])
+
+print("Entity names reachable within two hops of V2: ", reachable)
+
+# 4.2 - DFS
+
+# Create empty list to pass visited
+# vertices into:
+visited_list = []
+
+# Create empty record that will store
+# depth level in dfs:
+depth_record = {}
+
+# Create recursive DFS function that passes
+# 'neighbors' graph, 'vertex' to hold current vertex
+# and 'visited' to mark a vertex has been visited:
+def dfs(neighbors, vertex, visited, depth, depths):
+    # Append vertex to visited list:
+    visited.append(vertex)
+
+    # Add depth every time dfs goes through each trace:
+    depths[vertex] = depth
+
+    # Go through each vertex:
+    for i in neighbors[vertex]:
+        # Checks if i is not visited, recursively add
+        # to the list using dfs:
+        if i not in visited:
+            dfs(neighbors, i, visited, depth + 1, depths)
+
+    # Return visited list:
+    return visited
+
+# Print 4.2 results:
+print("\n4.2 - DFS:")
+print(dfs(neighbors, "V2", visited_list, 0, depth_record))
+
+print("\nDiscovery depths: ", depth_record)
+print("Maximum depth:", max(depth_record.values()))
+
+############################################################################################################################################################################################
